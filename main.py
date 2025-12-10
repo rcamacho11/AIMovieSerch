@@ -5,6 +5,7 @@ import pandas as pd
 import streamlit as st
 import requests
 import sqlite3
+import faiss
 from urllib.parse import quote
 from spellchecker import SpellChecker
 from sentence_transformers import SentenceTransformer
@@ -165,6 +166,35 @@ def load_data_from_db():
 
     return metadata, titles, vectors
 
+# ---------------------------------------------------------
+# FAISS INDEX
+# ---------------------------------------------------------
+FAISS_INDEX_PATH = "faiss_gte_index.bin"
+
+@st.cache_resource(show_spinner=True)
+def build_or_load_faiss_index(embeddings: np.ndarray):
+    """
+    Build or load a FAISS cosine-similarity index.
+    Embeddings must already be L2-normalized (your DB is normalized).
+    """
+    embeddings = embeddings.astype(np.float32)
+    d = embeddings.shape[1]
+
+    # Try loading existing FAISS index
+    if os.path.exists(FAISS_INDEX_PATH):
+        index = faiss.read_index(FAISS_INDEX_PATH)
+        if index.d == d:
+            return index  # fully compatible
+
+    # Otherwise build new FAISS index
+    index = faiss.IndexFlatIP(d)  # cosine similarity when vectors are normalized
+    index.add(embeddings)
+
+    # Save for the future
+    faiss.write_index(index, FAISS_INDEX_PATH)
+
+    return index
+
 
 # ---------------------------------------------------------
 # HELPER: POSTER FETCH (TMDB)
@@ -249,12 +279,17 @@ def render_movie_grid(df: pd.DataFrame, similarity_scores=None, max_cols: int = 
                     st.markdown(f"**💼 Jobs:** {jobs}")
                     st.markdown(f"**📖 Synopsis:** {synopsis}")
 
-
 # ---------------------------------------------------------
 # LOAD DB + MODEL ONCE (CACHED)
 # ---------------------------------------------------------
 imdb, title_list, EMBEDDINGS = load_data_from_db()
 MODEL = load_gte_model()
+
+# ---------------------------------------------------------
+# FAISS INDEX (MUST BE AFTER EMBEDDINGS LOAD)
+# ---------------------------------------------------------
+FAISS_INDEX = build_or_load_faiss_index(EMBEDDINGS)
+
 
 # ---------------------------------------------------------
 # SIDEBAR NAVIGATION
@@ -300,10 +335,10 @@ if page == "🎬":
                 st.info(f"💡 Did you mean: `{corrected}`")
 
             with st.spinner("Searching..."):
-                q_vec = MODEL.encode([corrected], normalize_embeddings=True)
-                sims = cosine_similarity(q_vec, EMBEDDINGS)[0]
-                top_idx = np.argsort(-sims)[:top_k]
-                top_scores = sims[top_idx]
+                q_vec = MODEL.encode([corrected], normalize_embeddings=True).astype(np.float32)
+                D, I = FAISS_INDEX.search(q_vec, top_k)
+                top_idx = I[0]
+                top_scores = D[0]
 
             st.subheader("🔍 Search Results")
 
