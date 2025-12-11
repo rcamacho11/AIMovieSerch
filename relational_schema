@@ -1,0 +1,101 @@
+digraph RelSchema {
+	graph [bgcolor=white dpi=600 nodesep=2.5 ranksep=3.5 ratio=fill size="24,13.5!"]
+	rankdir=TB
+	title [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>title</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK Title</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>Primary_Title</FONT></TD></TR></TABLE>> shape=none]
+	release_year [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>release_year</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK id</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>year</FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>FK Title</FONT></TD></TR></TABLE>> shape=none]
+	rating [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>rating</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK id</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>rating</FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>FK Title</FONT></TD></TR></TABLE>> shape=none]
+	num_ratings [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>num_ratings</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK id</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>num_ratings</FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>FK Title</FONT></TD></TR></TABLE>> shape=none]
+	synopsis [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>synopsis</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK id</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>synopsis</FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>FK Title</FONT></TD></TR></TABLE>> shape=none]
+	storyline_vector [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>storyline_vector</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK Title</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>vector</FONT></TD></TR></TABLE>> shape=none]
+	genre_ref [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>genre_ref</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK GenreID</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>GenreName</FONT></TD></TR></TABLE>> shape=none]
+	category_ref [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>category_ref</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK CategoryID</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>CategoryName</FONT></TD></TR></TABLE>> shape=none]
+	character_ref [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>character_ref</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK CharacterID</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>CharacterName</FONT></TD></TR></TABLE>> shape=none]
+	job_ref [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>job_ref</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK JobID</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'>JobName</FONT></TD></TR></TABLE>> shape=none]
+	movie_genre [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>movie_genre</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK Title</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'><B>PK GenreID</B></FONT></TD></TR></TABLE>> shape=none]
+	movie_category [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>movie_category</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK Title</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'><B>PK CategoryID</B></FONT></TD></TR></TABLE>> shape=none]
+	movie_character [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>movie_character</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK Title</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'><B>PK CharacterID</B></FONT></TD></TR></TABLE>> shape=none]
+	movie_job [label=<
+    <TABLE BORDER='2' CELLBORDER='1' CELLPADDING='16' CELLSPACING='0'>  <!-- Big padding -->
+        <TR><TD BGCOLOR='#F39C12'>
+            <FONT COLOR='white' POINT-SIZE='34'><B>movie_job</B></FONT>   <!-- BIG header font -->
+        </TD></TR>
+    <TR><TD><FONT POINT-SIZE='28'><B>PK Title</B></FONT></TD></TR><TR><TD><FONT POINT-SIZE='28'><B>PK JobID</B></FONT></TD></TR></TABLE>> shape=none]
+	release_year -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	rating -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	num_ratings -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	synopsis -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	storyline_vector -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	movie_genre -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	movie_genre -> genre_ref [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	movie_category -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	movie_category -> category_ref [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	movie_character -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	movie_character -> character_ref [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	movie_job -> title [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+	movie_job -> job_ref [arrowhead=normal arrowsize=2.0 color="#4B4B4B" minlen=2 penwidth=3 style=solid]
+}

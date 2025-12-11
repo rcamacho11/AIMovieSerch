@@ -1,0 +1,31 @@
+digraph UseCase {
+	graph [dpi=1200 nodesep=1.0 ranksep=1.2]
+	bgcolor=white rankdir=LR
+	User [label=User fixedsize=true fontsize=20 height=1.5 image="/Users/akshayanatarajan/Desktop/CSE111/cse111_docker/project/AIMovieSerch-main/images/stick_figure.webp" imagescale=true labelloc=b pos="0,5!" shape=none width=1.5]
+	TMDB [label=<
+        <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0">
+            <TR><TD><FONT POINT-SIZE="50">🔗</FONT></TD></TR>
+            <TR><TD><B>TMDB API</B></TD></TR>
+        </TABLE>
+    > shape=none]
+	subgraph cluster_system {
+		color="#1A237E" fillcolor="#E8EBFF" fontsize=26 label="AI Movie Search System" penwidth=3 style=filled
+		Search [label="Search Movie" color="#A04000" fillcolor="#F5B041" fontsize=16 penwidth=2 shape=oval style=filled]
+		Spell [label="Spell Correction" color="#A04000" fillcolor="#F5B041" fontsize=16 penwidth=2 shape=oval style=filled]
+		Vector [label="Vector Search (FAISS)" color="#A04000" fillcolor="#F5B041" fontsize=16 penwidth=2 shape=oval style=filled]
+		DB [label="SQL Lookup" color="#A04000" fillcolor="#F5B041" fontsize=16 penwidth=2 shape=oval style=filled]
+		Filter [label="Filter Results" color="#A04000" fillcolor="#F5B041" fontsize=16 penwidth=2 shape=oval style=filled]
+		View [label="View Movie Details" color="#A04000" fillcolor="#F5B041" fontsize=16 penwidth=2 shape=oval style=filled]
+		Meta [label="Fetch Metadata" color="#A04000" fillcolor="#F5B041" fontsize=16 penwidth=2 shape=oval style=filled]
+	}
+	User -> Search [color="#E67E22" penwidth=2]
+	Search -> Spell [label="«include»" color="#E67E22" fontsize=12 style=dashed]
+	Search -> Vector [label="«include»" color="#E67E22" fontsize=12 style=dashed]
+	Search -> DB [label="«include»" color="#E67E22" fontsize=12 style=dashed]
+	DB -> Filter [label="«include»" color="#E67E22" fontsize=12 style=dashed]
+	Vector -> Filter [label="«include»" color="#E67E22" fontsize=12 style=dashed]
+	Filter -> View [color="#E67E22" penwidth=2]
+	View -> Meta [label="«include»" color="#E67E22" fontsize=12 style=dashed]
+	Spell -> Vector [label="«include»" color="#E67E22" fontsize=12 style=dashed]
+	Meta -> TMDB [color="#E67E22" penwidth=2]
+}
