@@ -1,0 +1,114 @@
+{
+  "machine": "arm64 \u00b7 Darwin 25.5.0 \u00b7 faiss 1.16.0",
+  "startup": {
+    "sqlite_vectors_plus_faiss_s": 1.440019582863897,
+    "faiss_only_s": 0.0048527498729527
+  },
+  "search": {
+    "n_vectors": 9999,
+    "k": 25,
+    "sklearn_cosine_ms": 8.373792050406337,
+    "numpy_dot_ms": 0.6793540669605136,
+    "faiss_flat_ip_ms": 0.7088124984875321,
+    "faiss_vs_bruteforce_overlap": 1.0
+  },
+  "scaling": [
+    {
+      "n": 10000,
+      "flat_ms": 0.668187509290874,
+      "hnsw_ms": 0.42095850221812725,
+      "hnsw_recall_at_10": 0.9875
+    },
+    {
+      "n": 25000,
+      "flat_ms": 1.715624937787652,
+      "hnsw_ms": 0.569687457755208,
+      "hnsw_recall_at_10": 0.9785
+    },
+    {
+      "n": 50000,
+      "flat_ms": 4.68431250192225,
+      "hnsw_ms": 0.7237914251163602,
+      "hnsw_recall_at_10": 0.977
+    },
+    {
+      "n": 100000,
+      "flat_ms": 13.749166508205235,
+      "hnsw_ms": 0.9206871036440134,
+      "hnsw_recall_at_10": 0.986
+    },
+    {
+      "n": 200000,
+      "flat_ms": 26.81927103549242,
+      "hnsw_ms": 0.8746250532567501,
+      "hnsw_recall_at_10": 0.9984999999999999
+    }
+  ],
+  "breakdown": {
+    "device": "mps",
+    "stages_ms": {
+      "Spell check": 0.03593740984797478,
+      "GTE encode (mps)": 17.482021008618176,
+      "FAISS search": 0.6471874658018351,
+      "Metadata lookup": 0.04097900819033384
+    },
+    "examples": {
+      "a young man stranded at sea in a lifeboat with a bengal tiger": [
+        {
+          "title": "Life of Pi",
+          "score": 0.697
+        },
+        {
+          "title": "The Red Turtle",
+          "score": 0.563
+        },
+        {
+          "title": "All Is Lost",
+          "score": 0.524
+        }
+      ],
+      "a hobbit sets out on a journey to destroy a powerful evil ring": [
+        {
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "score": 0.793
+        },
+        {
+          "title": "The Lord of the Rings",
+          "score": 0.723
+        },
+        {
+          "title": "The Lord of the Rings: The Return of the King",
+          "score": 0.685
+        }
+      ],
+      "toys come to life when their owner leaves the room": [
+        {
+          "title": "Toy Story 3",
+          "score": 0.618
+        },
+        {
+          "title": "Jingle Jangle: A Christmas Journey",
+          "score": 0.607
+        },
+        {
+          "title": "Toy Story",
+          "score": 0.581
+        }
+      ],
+      "a shark terrorizes a small beach town during summer": [
+        {
+          "title": "Shark Night",
+          "score": 0.656
+        },
+        {
+          "title": "Jaws 2",
+          "score": 0.622
+        },
+        {
+          "title": "Jaws",
+          "score": 0.614
+        }
+      ]
+    }
+  }
+}

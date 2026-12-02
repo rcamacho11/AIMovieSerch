@@ -1,5 +1,6 @@
 import os
 import re
+import json
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -9,15 +10,9 @@ import faiss
 from urllib.parse import quote
 from spellchecker import SpellChecker
 from sentence_transformers import SentenceTransformer
-from sklearn.metrics.pairwise import cosine_similarity
 import torch
-import nltk
 
-# NLTK / ENV / TORCH SETUP
-try:
-    nltk.download("punkt", quiet=True)
-except:
-    pass
+from build_faiss_index import build_index, INDEX_PATH as FAISS_INDEX_PATH, TITLES_PATH as FAISS_TITLES_PATH
 
 # Optimize for Mac M-series (avoid segfaults)
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -27,8 +22,19 @@ torch.set_num_threads(1)
 # CONFIG
 st.set_page_config(page_title="🎬 Movie Storyline Search", layout="wide")
 
-TMDB_API_KEY = "2475813c017e111b42f69d3d5b8149c7"
-# IMPORTANT: this must match your DB builder script
+
+def _tmdb_key() -> str:
+    """TMDB key from the environment or .streamlit/secrets.toml. Posters fall back to a placeholder without one."""
+    key = os.environ.get("TMDB_API_KEY", "")
+    if not key:
+        try:
+            key = st.secrets.get("TMDB_API_KEY", "")
+        except Exception:
+            key = ""
+    return key
+
+
+TMDB_API_KEY = _tmdb_key()
 DB_PATH = "movies.sqlite"
 
 spell = SpellChecker()
@@ -60,38 +66,37 @@ def run_sql(query: str, params=None) -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=True)
-def load_data_from_db():
-    
+def load_metadata():
     """
-    Load metadata and embeddings from the database.
+    Load movie metadata (no embeddings) from the database, indexed by Title.
     Uses many-to-many tables:
         movie_genre + genre_ref
         movie_category + category_ref
         movie_character + character_ref
         movie_job + job_ref
-    and storyline_vector for embeddings.
+    Embeddings live only in the FAISS index.
     """
     conn = sqlite3.connect(DB_PATH)
 
     # ---- Core base tables ----
     # Query #1 (SELECT): Load title table
     title_df = pd.read_sql_query("SELECT Title, Primary_Title FROM title;", conn)
-    
+
     # Query #2 (SELECT): Load release year table
     year_df = pd.read_sql_query("SELECT Title, Release_Year FROM release_year;", conn)
-    
+
     # Query #3 (SELECT): Load rating table
     rating_df = pd.read_sql_query("SELECT Title, IMDb_Rating FROM rating;", conn)
-    
+
     # Query #4 (SELECT): Load number of ratings table
     num_df = pd.read_sql_query("SELECT Title, Number_of_Ratings FROM num_ratings;", conn)
-    
+
     # Query #5 (SELECT): Load synopsis table
     synopsis_df = pd.read_sql_query("SELECT Title, Synopsis FROM synopsis;", conn)
 
     # ---- Aggregated many-to-many attributes (GROUP_CONCAT per Title) ----
     genre_df = pd.read_sql_query(
-        # Query #6 (SELECT + JOIN + GROUP BY): Aggregate movie genres (M:N)        
+        # Query #6 (SELECT + JOIN + GROUP BY): Aggregate movie genres (M:N)
         """
         SELECT mg.Title,
                GROUP_CONCAT(DISTINCT gr.GenreName) AS Genres
@@ -137,63 +142,52 @@ def load_data_from_db():
         """,
         conn,
     )
-
-    # ---- Load storyline vectors ----
-    # Query #10 (SELECT): Load storyline embeddings
-    vectors_df = pd.read_sql_query("SELECT * FROM storyline_vector;", conn)
     conn.close()
 
-    titles = vectors_df["Title"].tolist()
-    vectors = vectors_df.drop(columns=["Title"]).to_numpy(dtype=np.float32)
-    vectors /= np.clip(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-9, None)
-
-    # ---- Build metadata aligned to embeddings (same Title order) ----
-    base = pd.DataFrame({"Title": titles})
-
-    meta_core = (
+    metadata = (
         title_df
-        .merge(year_df, on="Title", how="left")
-        .merge(rating_df, on="Title", how="left")
-        .merge(num_df, on="Title", how="left")
-        .merge(synopsis_df, on="Title", how="left")
+        .drop_duplicates(subset="Title")
+        .merge(year_df.drop_duplicates(subset="Title"), on="Title", how="left")
+        .merge(rating_df.drop_duplicates(subset="Title"), on="Title", how="left")
+        .merge(num_df.drop_duplicates(subset="Title"), on="Title", how="left")
+        .merge(synopsis_df.drop_duplicates(subset="Title"), on="Title", how="left")
         .merge(genre_df, on="Title", how="left")
         .merge(category_df, on="Title", how="left")
         .merge(char_df, on="Title", how="left")
         .merge(job_df, on="Title", how="left")
     )
-
-    metadata = base.merge(meta_core, on="Title", how="left")
-
-    return metadata, titles, vectors
+    return metadata.set_index("Title", drop=False)
 
 # ---------------------------------------------------------
-# FAISS INDEX
+# FAISS INDEX (the only vector store used at runtime)
 # ---------------------------------------------------------
-FAISS_INDEX_PATH = "faiss_gte_index.bin"
-
 @st.cache_resource(show_spinner=True)
-def build_or_load_faiss_index(embeddings: np.ndarray):
+def load_faiss_index():
     """
-    Build or load a FAISS cosine-similarity index.
-    Embeddings must already be L2-normalized (your DB is normalized).
+    Load the FAISS index and its row -> Title mapping.
+    Built once from the DB by build_faiss_index.py if either file is missing.
     """
-    embeddings = embeddings.astype(np.float32)
-    d = embeddings.shape[1]
+    if not (os.path.exists(FAISS_INDEX_PATH) and os.path.exists(FAISS_TITLES_PATH)):
+        with st.spinner("Building FAISS index (first run only)..."):
+            build_index(DB_PATH)
 
-    # Try loading existing FAISS index
-    if os.path.exists(FAISS_INDEX_PATH):
-        index = faiss.read_index(FAISS_INDEX_PATH)
-        if index.d == d:
-            return index  # fully compatible
+    index = faiss.read_index(FAISS_INDEX_PATH)
+    with open(FAISS_TITLES_PATH) as f:
+        titles = np.asarray(json.load(f))
 
-    # Otherwise build new FAISS index
-    index = faiss.IndexFlatIP(d)  # cosine similarity when vectors are normalized
-    index.add(embeddings)
+    if index.ntotal != len(titles):
+        raise RuntimeError(
+            f"{FAISS_INDEX_PATH} has {index.ntotal} vectors but {FAISS_TITLES_PATH} has "
+            f"{len(titles)} titles. Run: python build_faiss_index.py"
+        )
+    return index, titles
 
-    # Save for the future
-    faiss.write_index(index, FAISS_INDEX_PATH)
 
-    return index
+def faiss_search(query_vec: np.ndarray, k: int):
+    """Top-k storyline matches: returns (titles, cosine similarities)."""
+    scores, ids = FAISS_INDEX.search(query_vec, k)
+    keep = ids[0] >= 0
+    return FAISS_TITLES[ids[0][keep]], scores[0][keep]
 
 
 # ---------------------------------------------------------
@@ -202,6 +196,8 @@ def build_or_load_faiss_index(embeddings: np.ndarray):
 @st.cache_data(show_spinner=False)
 def get_poster_tmdb(title: str) -> str:
     try:
+        if not TMDB_API_KEY:
+            raise ValueError("no TMDB key")
         query = quote(str(title))
         url = f"https://api.themoviedb.org/3/search/movie?api_key={TMDB_API_KEY}&query={query}&language=en-US"
         res = requests.get(url, timeout=6)
@@ -280,15 +276,11 @@ def render_movie_grid(df: pd.DataFrame, similarity_scores=None, max_cols: int = 
                     st.markdown(f"**📖 Synopsis:** {synopsis}")
 
 # ---------------------------------------------------------
-# LOAD DB + MODEL ONCE (CACHED)
+# LOAD METADATA + MODEL + FAISS ONCE (CACHED)
 # ---------------------------------------------------------
-imdb, title_list, EMBEDDINGS = load_data_from_db()
+imdb = load_metadata()
 MODEL = load_gte_model()
-
-# ---------------------------------------------------------
-# FAISS INDEX (MUST BE AFTER EMBEDDINGS LOAD)
-# ---------------------------------------------------------
-FAISS_INDEX = build_or_load_faiss_index(EMBEDDINGS)
+FAISS_INDEX, FAISS_TITLES = load_faiss_index()
 
 
 # ---------------------------------------------------------
@@ -336,19 +328,15 @@ if page == "🎬":
 
             with st.spinner("Searching..."):
                 q_vec = MODEL.encode([corrected], normalize_embeddings=True).astype(np.float32)
-                D, I = FAISS_INDEX.search(q_vec, top_k)
-                top_idx = I[0]
-                top_scores = D[0]
+                hit_titles, hit_scores = faiss_search(q_vec, top_k)
 
             st.subheader("🔍 Search Results")
 
-            # Build a mapping of Title -> similarity %
-            sim_map = {}
-            for idx, score in zip(top_idx, top_scores):
-                title = imdb.iloc[idx]["Title"]
-                sim_map[title] = int(score * 100)
+            # Title -> similarity % (cosine, from FAISS inner product)
+            sim_map = {t: int(s * 100) for t, s in zip(hit_titles, hit_scores)}
 
-            results_df = imdb.iloc[top_idx].copy()
+            # Fetch metadata for the hits in FAISS rank order
+            results_df = imdb.reindex(hit_titles).dropna(subset=["Title"])
             render_movie_grid(results_df, similarity_scores=sim_map, max_cols=5)
 
     st.caption("CSE111 — Richard Camacho, Akshaya Natarajan & Ailisha Shukla")

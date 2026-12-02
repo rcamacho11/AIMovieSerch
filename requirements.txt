@@ -1,7 +1,14 @@
+# App
 streamlit==1.50.0
+faiss-cpu>=1.8
+sentence-transformers>=3.0
+torch>=2.2
+transformers
+pyspellchecker
 pandas
 numpy
 requests
+
+# Benchmarks only (benchmarks/benchmark.py)
 scikit-learn
-altair
-pillow
+matplotlib

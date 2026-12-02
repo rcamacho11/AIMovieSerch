@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- tile -->
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="#141a26"/>
+  <!-- film strip -->
+  <rect x="14" y="26" width="76" height="60" rx="8" fill="#257de0"/>
+  <g fill="#141a26">
+    <rect x="20" y="30" width="7" height="6" rx="1.5"/>
+    <rect x="33" y="30" width="7" height="6" rx="1.5"/>
+    <rect x="46" y="30" width="7" height="6" rx="1.5"/>
+    <rect x="59" y="30" width="7" height="6" rx="1.5"/>
+    <rect x="72" y="30" width="7" height="6" rx="1.5"/>
+    <rect x="20" y="76" width="7" height="6" rx="1.5"/>
+    <rect x="33" y="76" width="7" height="6" rx="1.5"/>
+    <rect x="46" y="76" width="7" height="6" rx="1.5"/>
+    <rect x="59" y="76" width="7" height="6" rx="1.5"/>
+    <rect x="72" y="76" width="7" height="6" rx="1.5"/>
+    <rect x="20" y="41" width="59" height="30" rx="3"/>
+  </g>
+  <!-- magnifier handle -->
+  <line x1="92" y1="90" x2="112" y2="110" stroke="#f47230" stroke-width="10" stroke-linecap="round"/>
+  <!-- lens -->
+  <circle cx="78" cy="76" r="24" fill="#141a26" stroke="#f47230" stroke-width="7"/>
+  <!-- nearest neighbours inside the lens -->
+  <g stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.9">
+    <line x1="78" y1="76" x2="67" y2="68"/>
+    <line x1="78" y1="76" x2="89" y2="70"/>
+    <line x1="78" y1="76" x2="82" y2="88"/>
+  </g>
+  <circle cx="67" cy="68" r="4" fill="#ffffff"/>
+  <circle cx="89" cy="70" r="4" fill="#ffffff"/>
+  <circle cx="82" cy="88" r="4" fill="#ffffff"/>
+  <circle cx="78" cy="76" r="5.5" fill="#f47230"/>
+</svg>
